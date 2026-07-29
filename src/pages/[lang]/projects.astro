@@ -1,5 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import type { Project } from '../../components/ProjectCard.astro';
 import type { Lang } from '../../i18n/ui';
 
 export function getStaticPaths() {
@@ -7,19 +9,6 @@ export function getStaticPaths() {
 }
 
 const lang = Astro.params.lang as Lang;
-
-interface ClientSegment { text: string; url?: string }
-
-interface Project {
-  title: string;
-  client: ClientSegment[];
-  period: string;
-  description: string;
-  highlights: string[];
-  stack: string[];
-  featured?: boolean;
-  badgeLabel?: string;
-}
 
 const projects: Record<Lang, Project[]> = {
   en: [
@@ -98,15 +87,109 @@ const projects: Record<Lang, Project[]> = {
   ],
 };
 
-const pageTitle   = { en: 'Projects',    es: 'Proyectos' };
-const clientLabel = { en: 'Client',      es: 'Cliente' };
-const hlLabel     = { en: 'Highlights',  es: 'Destacados' };
+// Personal projects. Three sibling apps sharing one design system (@amajail/ui)
+// and one tooling layer (amajail/dev-kit). All three deployments sit behind
+// GitHub auth because they hold real financial data — hence deployNote rather
+// than a live link.
+const personal: Record<Lang, Project[]> = {
+  en: [
+    {
+      title: 'my-finances', period: '2026',
+      repo: 'https://github.com/amajail/my-finances.adrimajail.com',
+      deployNote: 'Private deployment — GitHub auth',
+      description: 'Investment portfolio tracker for Argentine and US brokers. Clean/DDD architecture on Azure Functions, with an MCP server that lets the portfolio be read and maintained conversationally.',
+      highlights: [
+        'MCP server exposing audited read/write portfolio tools',
+        'Domain layer of immutable, validated entities and value objects',
+        'Scheduled weekday price refresh via timer-triggered function',
+        'Per-instrument scaling for fixed income quoted per 100 nominales',
+      ],
+      stack: ['Node', 'Azure Functions', 'Azure Table Storage', 'MCP', 'Astro', 'Tailwind v4', 'Jest'],
+    },
+    {
+      title: 'my-afip', period: '2025–2026',
+      repo: 'https://github.com/amajail/my-afip',
+      deployNote: 'Private deployment — GitHub auth',
+      description: 'Electronic invoicing automation against AFIP, the Argentine tax authority. Ingests crypto exchange orders and issues the corresponding invoices through AFIP web services, unattended.',
+      highlights: [
+        'AFIP WSFE electronic invoicing with certificate-based authentication',
+        'Weekly unattended invoicing run on GitHub Actions',
+        'Exchange ingestion pinned to a local run — cloud provider IPs are blocked',
+        'Transient upstream failures no longer consume an order number',
+      ],
+      stack: ['Node', 'Azure Functions', 'AFIP WSFE', 'Astro', 'Tailwind v4', 'GitHub Actions'],
+    },
+    {
+      title: 'my-expenses', period: '2026',
+      deployNote: 'Private repo and deployment',
+      description: 'Expense analyser for Argentine bank and card statements. Parses PDFs from two banks into a single ledger, then reports on it — built around the awkward realities of real statement layouts.',
+      highlights: [
+        'PDF parsers verified against real statement layouts, not synthetic samples',
+        'Content-hash primary key doubles as idempotent import deduplication',
+        'Instalment tracking that keeps six identical monthly rows distinct',
+        'Card payments excluded from totals so purchases are not double-counted',
+      ],
+      stack: ['Python', 'FastAPI', 'pdfplumber', 'Azure Table Storage', 'Astro', 'Tailwind v4', 'Chart.js'],
+    },
+  ],
+  es: [
+    {
+      title: 'my-finances', period: '2026',
+      repo: 'https://github.com/amajail/my-finances.adrimajail.com',
+      deployNote: 'Despliegue privado — auth GitHub',
+      description: 'Seguimiento de cartera de inversiones para brokers argentinos y estadounidenses. Arquitectura clean/DDD sobre Azure Functions, con un servidor MCP que permite leer y mantener la cartera de forma conversacional.',
+      highlights: [
+        'Servidor MCP con herramientas de lectura y escritura auditadas',
+        'Capa de dominio con entidades y value objects inmutables y validados',
+        'Actualización de precios programada en días hábiles vía timer',
+        'Escala por instrumento para renta fija cotizada cada 100 nominales',
+      ],
+      stack: ['Node', 'Azure Functions', 'Azure Table Storage', 'MCP', 'Astro', 'Tailwind v4', 'Jest'],
+    },
+    {
+      title: 'my-afip', period: '2025–2026',
+      repo: 'https://github.com/amajail/my-afip',
+      deployNote: 'Despliegue privado — auth GitHub',
+      description: 'Automatización de facturación electrónica ante AFIP. Ingesta órdenes de exchanges de cripto y emite las facturas correspondientes mediante los web services de AFIP, sin intervención manual.',
+      highlights: [
+        'Facturación electrónica WSFE con autenticación por certificado',
+        'Corrida semanal desatendida en GitHub Actions',
+        'La ingesta corre localmente: AFIP y el exchange bloquean IPs de nube',
+        'Los errores transitorios ya no consumen un número de orden',
+      ],
+      stack: ['Node', 'Azure Functions', 'AFIP WSFE', 'Astro', 'Tailwind v4', 'GitHub Actions'],
+    },
+    {
+      title: 'my-expenses', period: '2026',
+      deployNote: 'Repo y despliegue privados',
+      description: 'Analizador de gastos para resúmenes bancarios y de tarjeta argentinos. Convierte PDFs de dos bancos en un único libro mayor y reporta sobre él, resolviendo las particularidades de los resúmenes reales.',
+      highlights: [
+        'Parsers verificados contra resúmenes reales, no muestras sintéticas',
+        'La clave primaria por hash de contenido deduplica las importaciones',
+        'Seguimiento de cuotas que mantiene distintas seis filas mensuales idénticas',
+        'Los pagos de tarjeta se excluyen de los totales para no duplicar compras',
+      ],
+      stack: ['Python', 'FastAPI', 'pdfplumber', 'Azure Table Storage', 'Astro', 'Tailwind v4', 'Chart.js'],
+    },
+  ],
+};
+
+const pageTitle      = { en: 'Projects',          es: 'Proyectos' };
+const clientLabel    = { en: 'Client',            es: 'Cliente' };
+const hlLabel        = { en: 'Highlights',        es: 'Destacados' };
+const personalLabel  = { en: 'Personal project',  es: 'Proyecto personal' };
+const clientHeading  = { en: 'Client work',       es: 'Trabajo profesional' };
+const personalHeading = { en: 'Personal projects', es: 'Proyectos personales' };
+const personalBlurb  = {
+  en: 'Three sibling apps that share one design system and one tooling layer — a common privacy scanner and git guard, so a rule written once is enforced in all of them.',
+  es: 'Tres aplicaciones hermanas que comparten un design system y una capa de herramientas — un scanner de privacidad y un git guard comunes, para que una regla escrita una vez se aplique en todas.',
+};
 ---
 
 <BaseLayout
   lang={lang}
   title={`${pageTitle[lang]} — Adrian Majail`}
-  description="Featured projects: AI agent platforms, enterprise tax systems, and long-running university infrastructure."
+  description="Client work — AI agent platforms, enterprise tax systems, university infrastructure — plus personal projects automating Argentine tax, investment and expense workflows on Azure."
   currentPage="projects"
 >
   <div class="mx-auto max-w-5xl px-4 py-16 md:px-6 md:py-20">
@@ -117,67 +200,36 @@ const hlLabel     = { en: 'Highlights',  es: 'Destacados' };
       <h1 class="text-3xl font-extrabold tracking-tight text-text-primary sm:text-4xl">{pageTitle[lang]}</h1>
     </header>
 
-    <div class="space-y-6">
-      {projects[lang].map((project) => (
-        <article class={`rounded-xl border bg-surface shadow-card p-6 md:p-8 transition-all hover:shadow-card-hover ${
-          project.featured ? 'border-accent/40' : 'border-border hover:border-border-2'
-        }`}>
-          {project.featured && (
-            <div class="mb-4">
-              <span class="rounded-full bg-accent px-3 py-1 text-xs font-semibold text-white">
-                {project.badgeLabel}
-              </span>
-            </div>
-          )}
+    <section aria-labelledby="client-work">
+      <h2 id="client-work" class="mb-5 text-xs font-semibold uppercase tracking-wider text-muted">
+        {clientHeading[lang]}
+      </h2>
+      <div class="space-y-6">
+        {projects[lang].map((project) => (
+          <ProjectCard project={project} clientLabel={clientLabel[lang]} hlLabel={hlLabel[lang]} />
+        ))}
+      </div>
+    </section>
 
-          <div class="mb-4">
-            <h2 class="text-xl font-bold text-text-primary mb-1">{project.title}</h2>
-            <p class="text-xs font-medium text-muted">
-              <span class="text-accent-cyan">{clientLabel[lang]}:</span>{' '}
-              {project.client.map((seg, i) => (
-                <>
-                  {i > 0 && ' · '}
-                  {seg.url
-                    ? <a href={seg.url} target="_blank" rel="noopener noreferrer" class="hover:text-accent transition-colors">{seg.text}</a>
-                    : seg.text
-                  }
-                </>
-              ))} · {project.period}
-            </p>
-          </div>
-
-          <p class="mb-5 text-sm text-muted leading-relaxed">{project.description}</p>
-
-          <div class="mb-5">
-            <p class="text-xs font-semibold text-muted uppercase tracking-wider mb-3">{hlLabel[lang]}</p>
-            <ul class="space-y-2">
-              {project.highlights.map((h) => (
-                <li class="flex items-start gap-2.5 text-sm text-muted">
-                  <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-accent shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                  {h}
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div>
-            <p class="text-xs font-semibold text-muted uppercase tracking-wider mb-2">Stack</p>
-            <div class="flex flex-wrap gap-1.5">
-              {project.stack.map((tag) => (
-                <span class={`rounded-md border px-2 py-0.5 font-mono text-xs ${
-                  project.featured ? 'border-accent/30 text-accent' : 'border-border text-muted'
-                }`}>
-                  {tag}
-                </span>
-              ))}
-            </div>
-          </div>
-        </article>
-      ))}
-    </div>
+    <section aria-labelledby="personal-work" class="mt-16">
+      <h2 id="personal-work" class="mb-2 text-xs font-semibold uppercase tracking-wider text-muted">
+        {personalHeading[lang]}
+      </h2>
+      <p class="mb-5 max-w-3xl text-sm text-muted leading-relaxed">{personalBlurb[lang]}</p>
+      <div class="space-y-6">
+        {personal[lang].map((project) => (
+          <ProjectCard
+            project={project}
+            clientLabel={clientLabel[lang]}
+            hlLabel={hlLabel[lang]}
+            personalLabel={personalLabel[lang]}
+          />
+        ))}
+      </div>
+    </section>
 
     <p class="mt-10 text-center text-xs text-muted">
-      {lang === 'en' ? 'More projects and open source work coming soon.' : 'Más proyectos y trabajo open source próximamente.'}
+      {lang === 'en' ? 'More open source work coming soon.' : 'Más trabajo open source próximamente.'}
     </p>
 
   </div>
