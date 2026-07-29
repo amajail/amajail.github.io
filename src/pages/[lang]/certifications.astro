@@ -26,12 +26,14 @@ const certs: Record<Lang, Cert[]> = {
     { name: 'Azure Solutions Architect Expert', code: 'AZ-305', issued: 'Dec 2023', renew: 'Dec 2026', credentialId: '75ADDB90F094CD39', verifyUrl: `${SHARE}/75ADDB90F094CD39?sharingId=89501934FF3B930B` },
     { name: 'Azure Developer Associate',        code: 'AZ-204', issued: 'Jun 2023', renew: 'Jun 2026', credentialId: 'EDD7BD443196A72F', verifyUrl: `${SHARE}/EDD7BD443196A72F?sharingId=89501934FF3B930B` },
     { name: 'Azure Administrator Associate',    code: 'AZ-104', issued: 'Jul 2023', renew: 'Jul 2026', credentialId: 'BCEA09FDB40FA35F', verifyUrl: `${SHARE}/BCEA09FDB40FA35F?sharingId=89501934FF3B930B` },
+    { name: 'Azure AI Apps and Agents Developer Associate', code: 'AI-103', issued: 'Jun 2026', renew: 'Jun 2027', credentialId: '6EC4BBAEA4628126', verifyUrl: `${SHARE}/6EC4BBAEA4628126?sharingId=89501934FF3B930B` },
     { name: 'Azure AI Fundamentals',            code: 'AI-900', issued: 'Jan 2025', renew: null,       credentialId: '65ACE18EEF332F7C', verifyUrl: `${SHARE}/65ACE18EEF332F7C?sharingId=89501934FF3B930B`, noExpiry: true },
   ],
   es: [
     { name: 'Azure Solutions Architect Expert', code: 'AZ-305', issued: 'Dic 2023', renew: 'Dic 2026', credentialId: '75ADDB90F094CD39', verifyUrl: `${SHARE}/75ADDB90F094CD39?sharingId=89501934FF3B930B` },
     { name: 'Azure Developer Associate',        code: 'AZ-204', issued: 'Jun 2023', renew: 'Jun 2026', credentialId: 'EDD7BD443196A72F', verifyUrl: `${SHARE}/EDD7BD443196A72F?sharingId=89501934FF3B930B` },
     { name: 'Azure Administrator Associate',    code: 'AZ-104', issued: 'Jul 2023', renew: 'Jul 2026', credentialId: 'BCEA09FDB40FA35F', verifyUrl: `${SHARE}/BCEA09FDB40FA35F?sharingId=89501934FF3B930B` },
+    { name: 'Azure AI Apps and Agents Developer Associate', code: 'AI-103', issued: 'Jun 2026', renew: 'Jun 2027', credentialId: '6EC4BBAEA4628126', verifyUrl: `${SHARE}/6EC4BBAEA4628126?sharingId=89501934FF3B930B` },
     { name: 'Azure AI Fundamentals',            code: 'AI-900', issued: 'Ene 2025', renew: null,       credentialId: '65ACE18EEF332F7C', verifyUrl: `${SHARE}/65ACE18EEF332F7C?sharingId=89501934FF3B930B`, noExpiry: true },
   ],
 };
@@ -39,11 +41,9 @@ const certs: Record<Lang, Cert[]> = {
 const inProgress = {
   en: [
     { code: 'AI-200', name: 'Azure AI Cloud Developer Associate',   target: 'mid 2026' },
-    { code: 'AI-103', name: 'Azure AI App and Agent Developer Associate', target: '2026' },
   ],
   es: [
     { code: 'AI-200', name: 'Azure AI Cloud Developer Associate',   target: 'mediados 2026' },
-    { code: 'AI-103', name: 'Azure AI App and Agent Developer Associate', target: '2026' },
   ],
 };
 
@@ -64,7 +64,7 @@ const inProgressTitle = { en: 'In Progress',  es: 'En Progreso' };
 <BaseLayout
   lang={lang}
   title={`${pageTitle[lang]} — Adrian Majail`}
-  description="Microsoft Azure certifications: AZ-305, AZ-204, AZ-104, AI-900. 87 MS Learn badges."
+  description="Microsoft Azure certifications: AZ-305, AZ-204, AZ-104, AI-103, AI-900. 87 MS Learn badges."
   currentPage="certifications"
 >
   <div class="mx-auto max-w-5xl px-4 py-16 md:px-6 md:py-20">
